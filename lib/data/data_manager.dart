@@ -17,25 +17,37 @@ class DisplaySettings {
     this.trashCanEnabled = true,
     this.gridVisible = true,
     this.classLabelVisible = false,
+    this.darkMode = false,
   });
 
   final bool trashCanEnabled;
   final bool gridVisible;
   final bool classLabelVisible;
+  final bool darkMode;
 
   DisplaySettings copyWith({
     bool? trashCanEnabled,
     bool? gridVisible,
     bool? classLabelVisible,
+    bool? darkMode,
   }) {
     return DisplaySettings(
       trashCanEnabled: trashCanEnabled ?? this.trashCanEnabled,
       gridVisible: gridVisible ?? this.gridVisible,
       classLabelVisible: classLabelVisible ?? this.classLabelVisible,
+      darkMode: darkMode ?? this.darkMode,
     );
   }
 
-  List<bool> toList() => [trashCanEnabled, gridVisible, classLabelVisible];
+  /// Order matters (saved on disk): new values are only ever appended, so
+  /// older saves with 3 entries still load and older app versions ignore
+  /// the extra one.
+  List<bool> toList() => [
+    trashCanEnabled,
+    gridVisible,
+    classLabelVisible,
+    darkMode,
+  ];
 
   factory DisplaySettings.fromList(List<bool> values) {
     if (values.length < 3) return const DisplaySettings();
@@ -43,6 +55,7 @@ class DisplaySettings {
       trashCanEnabled: values[0],
       gridVisible: values[1],
       classLabelVisible: values[2],
+      darkMode: values.length > 3 ? values[3] : false,
     );
   }
 }

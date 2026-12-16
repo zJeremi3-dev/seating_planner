@@ -149,8 +149,6 @@ class AppStrings {
     'Shows the class name in the top-left corner of the plan (also when printing).',
   );
   String get settingsDarkModeLabel => _t('Dunkelmodus', 'Dark mode');
-  String get settingsDarkModeComingSoon =>
-      _t('Kommt in einem späteren Update', 'Coming in a later update');
 
   // Name / student editor ---------------------------------------------------
   String get nameEditorTitle =>

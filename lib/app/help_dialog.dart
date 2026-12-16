@@ -8,7 +8,9 @@ Future<void> showHelpDialog(BuildContext context, AppStrings strings) {
   return showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? null
+          : Colors.white,
       title: Row(
         children: [
           const Icon(Icons.menu_book, color: Colors.blue),

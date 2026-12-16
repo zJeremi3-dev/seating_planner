@@ -151,10 +151,9 @@ class _SettingsDialogContentState
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(strings.settingsDarkModeLabel),
-              subtitle: Text(strings.settingsDarkModeComingSoon),
               secondary: const Icon(Icons.dark_mode_outlined),
-              value: false,
-              onChanged: null,
+              value: settingsController.displaySettings.darkMode,
+              onChanged: settingsController.setDarkMode,
             ),
             const SizedBox(height: 8),
             SizedBox(

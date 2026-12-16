@@ -51,9 +51,10 @@ class SeatingCanvas extends ConsumerWidget {
         final offsetX = (constraints.maxWidth - canvasWidth) / 2;
         final offsetY = (constraints.maxHeight - canvasHeight) / 2;
 
+        final palette = PlanPalette.of(context);
         return Stack(
           children: [
-            Container(color: Colors.grey[300]),
+            Container(color: palette.surround),
             Positioned(
               left: offsetX,
               top: offsetY,
@@ -61,8 +62,8 @@ class SeatingCanvas extends ConsumerWidget {
                 width: canvasWidth,
                 height: canvasHeight,
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: Colors.black, width: 2),
+                  color: palette.paper,
+                  border: Border.all(color: palette.paperBorder, width: 2),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.3),
@@ -75,8 +76,9 @@ class SeatingCanvas extends ConsumerWidget {
                   children: [
                     if (settings.gridVisible)
                       CustomPaint(
-                        painter: const GridPainter(
+                        painter: GridPainter(
                           gridSize: AppConfig.gridSize,
+                          color: palette.grid,
                         ),
                         size: Size(canvasWidth, canvasHeight),
                       ),
@@ -108,14 +110,20 @@ class SeatingCanvas extends ConsumerWidget {
                         child: Container(
                           height: 33,
                           width: measureTextWidth(className, 20),
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.only(
+                          decoration: BoxDecoration(
+                            color: palette.paper,
+                            borderRadius: const BorderRadius.only(
                               bottomRight: Radius.circular(12),
                             ),
                             border: Border(
-                              bottom: BorderSide(color: Colors.black, width: 2),
-                              right: BorderSide(color: Colors.black, width: 2),
+                              bottom: BorderSide(
+                                color: palette.paperBorder,
+                                width: 2,
+                              ),
+                              right: BorderSide(
+                                color: palette.paperBorder,
+                                width: 2,
+                              ),
                             ),
                           ),
                           child: Column(

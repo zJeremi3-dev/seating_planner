@@ -16,7 +16,8 @@ Originally built as a practical tool for a teacher; rebuilt from a single 3000-l
 - **Swap mode** to manually exchange two students after generating a plan
 - Multiple classes, each with its own desks/students/rules, reorderable and renameable
 - PDF export / printing of the current plan
-- Settings: language (German/English), trash-can/grid/class-label toggles
+- **Dark mode** (Settings -> Dark mode): the whole app, including the plan canvas, switches to a dark theme. The printed PDF always stays light
+- Settings: language (German/English), dark mode, trash-can/grid/class-label toggles
 - Fully responsive: the whole board (grid, desks, trash can, class label) scales together to fit any window size
 
 ## Tech stack
@@ -32,7 +33,7 @@ Originally built as a practical tool for a teacher; rebuilt from a single 3000-l
 ```
 lib/
   models/      Pure data classes (SeatTable, FixedSeat, TabooPair, FavoritePair, SchoolClass) + TableGeometry (rotated-desk geometry: corners, bounds, overlap, distances)
-  data/        Static config (AppConfig) + persistence (DataManager) + PDF export
+  data/        Static config (AppConfig, light/dark PlanPalette) + persistence (DataManager) + PDF export
   l10n/        AppStrings (DE/EN), help/manual content, controller-message translation
   state/       SeatingController, ClassesController, SettingsController (all UI-independent) + Riverpod providers
   widgets/     Reusable, dumb UI pieces (TableWidget, GridPainter, TrashCan)
@@ -47,7 +48,7 @@ Installer built with `Inno Setup`
 
 ### Saved data and compatibility
 
-Each desk stores its rotation as an extra `rotation` field. Plans saved by earlier versions have no such field and load as 0°, so existing plans look and behave exactly as before. Older app versions simply ignore the extra field.
+The display settings (including the dark mode flag) are stored as a list of booleans to which new values are only ever appended. Each desk stores its rotation as an extra `rotation` field. Plans and settings saved by earlier versions lack these fields and load with the defaults (0° rotation, light theme), so everything looks and behaves exactly as before. Older app versions simply ignore the extra fields.
 
 ## Download
 
@@ -81,7 +82,6 @@ Full license texts are viewable in-app under **Settings → Licenses**.
 ## Known limitations / roadmap
 
 - **Unit tests** for `SeatingController` (randomizer correctness, taboo/favorite/fixed-seat logic, row detection), persistence round-trips for `DataManager`, and widget tests for the editors - coming soon.
-- **Dark mode is not implemented.** The Settings dialog already shows a disabled placeholder switch for it; it's intentionally deferred to a later commit rather than rushed in.
 - Class/desk geometry (grid size, desk sizes, neighbor thresholds) lives in `AppConfig` as fixed pixel constants, matching the original design; the whole board is scaled as one unit via `FittedBox` rather than each element scaling independently.
 
 ## A note on the Windows security warning

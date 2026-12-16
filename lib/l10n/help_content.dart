@@ -322,7 +322,7 @@ final List<HelpSection> _englishSections = [
     entries: const [
       HelpEntry(
         'Turning desks',
-        'Tap the green Rotate mode" button, then drag a desk around in a circle. It turns in whole degrees and the current angle is shown live.\nDouble-click a desk to reset it to 0°. Desks cannot be turned into other desks.\nTap the now-orange "End rotating" button when you are done.',
+        'Tap the green "Rotate mode" button, then drag a desk around in a circle. It turns in whole degrees and the current angle is shown live.\nDouble-click a desk to reset it to 0°. Desks cannot be turned into other desks.\nTap the now-orange "End rotating" button when you are done.',
       ),
     ],
   ),

@@ -260,9 +260,9 @@ class _SeatSelectionDialogState extends State<SeatSelectionDialog> {
                                 width: planWidth,
                                 height: planHeight,
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: PlanPalette.of(context).paper,
                                   border: Border.all(
-                                    color: Colors.black,
+                                    color: PlanPalette.of(context).paperBorder,
                                     width: 1,
                                   ),
                                 ),
@@ -345,7 +345,7 @@ class _SeatSelectionDialogState extends State<SeatSelectionDialog> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.grey[100],
+                color: PlanPalette.of(context).panel,
                 border: const Border(top: BorderSide(color: Colors.grey)),
               ),
               child: Row(

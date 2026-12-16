@@ -4,8 +4,7 @@ import '../data/data_manager.dart';
 import '../l10n/app_language.dart';
 
 /// Holds the small set of app-wide preferences: which display toggles are
-/// on, and which language the UI is shown in. Dark mode is intentionally
-/// not modeled here yet - see the README for why it was postponed.
+/// on, whether dark mode is used, and which language the UI is shown in.
 class SettingsController extends ChangeNotifier {
   DisplaySettings displaySettings = const DisplaySettings();
   AppLanguage language = AppLanguage.german;
@@ -32,6 +31,12 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setClassLabelVisible(bool visible) async {
     displaySettings = displaySettings.copyWith(classLabelVisible: visible);
+    notifyListeners();
+    await DataManager.saveDisplaySettings(displaySettings);
+  }
+
+  Future<void> setDarkMode(bool enabled) async {
+    displaySettings = displaySettings.copyWith(darkMode: enabled);
     notifyListeners();
     await DataManager.saveDisplaySettings(displaySettings);
   }

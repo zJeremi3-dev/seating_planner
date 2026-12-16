@@ -51,3 +51,28 @@ class AppConfig {
     return seatCount == 2 ? table2HeightHorizontal : table1Height;
   }
 }
+
+/// Colors that differ between light and dark mode: the surroundings of the
+/// plan, the "paper" the desks stand on, grid lines and panels. Desk colors
+/// stay the same in both modes. (The printed PDF is always light.)
+class PlanPalette {
+  const PlanPalette._(this.dark);
+
+  factory PlanPalette.of(BuildContext context) =>
+      PlanPalette._(Theme.of(context).brightness == Brightness.dark);
+
+  final bool dark;
+
+  Color get surround =>
+      dark ? const Color(0xFF121212) : const Color(0xFFE0E0E0);
+  Color get paper => dark ? const Color(0xFF262626) : Colors.white;
+  Color get paperBorder => dark ? const Color(0xFF9E9E9E) : Colors.black;
+  Color get grid => dark
+      ? Colors.white.withValues(alpha: 0.10)
+      : Colors.grey.withValues(alpha: 0.2);
+  Color get panel => dark ? const Color(0xFF2C2C2C) : const Color(0xFFF5F5F5);
+  Color get avatarBackground =>
+      dark ? const Color(0xFF616161) : const Color(0xFFE0E0E0);
+  Color get avatarText =>
+      dark ? const Color(0xFFEEEEEE) : const Color(0xFF616161);
+}

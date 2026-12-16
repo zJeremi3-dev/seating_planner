@@ -11,6 +11,7 @@ the installer today get the most recent *tagged* version below.
 
 ### Added
 - Rotation Mode
+- Dark-Light Mode Switch
 
 ### Changed
 - Updated flutter version

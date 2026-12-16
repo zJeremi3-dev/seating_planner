@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/app_config.dart';
 import '../l10n/app_strings.dart';
 import '../models/fixed_seat.dart';
 import '../models/seat_table.dart';
@@ -203,13 +204,13 @@ class _NameEditorState extends State<NameEditor> {
                           leading: CircleAvatar(
                             backgroundColor: hasFixedSeat
                                 ? Colors.indigo
-                                : Colors.grey[300],
+                                : PlanPalette.of(context).avatarBackground,
                             child: Text(
                               name.isNotEmpty ? name[0].toUpperCase() : '?',
                               style: TextStyle(
                                 color: hasFixedSeat
                                     ? Colors.white
-                                    : Colors.grey[700],
+                                    : PlanPalette.of(context).avatarText,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
