@@ -8,6 +8,7 @@ import '../data/data_manager.dart';
 import '../models/favorite_pair.dart';
 import '../models/fixed_seat.dart';
 import '../models/seat_table.dart';
+import '../models/table_geometry.dart';
 import '../models/taboo_pair.dart';
 
 /// Holds and manipulates everything that belongs to one open class:
@@ -41,6 +42,10 @@ class SeatingController extends ChangeNotifier {
   double canvasHeight = 566;
 
   bool swapModeActive = false;
+
+  /// Rotate mode: dragging a desk turns it instead of moving it.
+  bool rotateModeActive = false;
+  String? rotatingTableId;
   String? _swapTableId1;
   int? _swapSeatIndex1;
 
@@ -195,28 +200,41 @@ class SeatingController extends ChangeNotifier {
     );
   }
 
-  bool wouldOverlap(SeatTable table, Offset newPosition, [String? direction]) {
-    final dir = direction ?? table.direction;
-    final newWidth = AppConfig.tableWidth(table.seatCount, dir);
-    final newHeight = AppConfig.tableHeight(table.seatCount, dir);
+  /// Keeps the (possibly rotated) desk completely inside the canvas.
+  Offset clampPosition(SeatTable table, Offset position, {int? rotation}) {
+    final maxX = min(canvasWidth, AppConfig.maxGridX * AppConfig.gridSize);
+    final maxY = min(canvasHeight, AppConfig.maxGridY * AppConfig.gridSize);
+    // Bounds of the desk relative to its own position.
+    final rel = TableGeometry.bounds(
+      table,
+      position: Offset.zero,
+      rotation: rotation,
+    );
+    double fit(double value, double lo, double hi) =>
+        value.clamp(lo, max(lo, hi)).toDouble();
+    return Offset(
+      fit(position.dx, -rel.left, maxX - rel.right),
+      fit(position.dy, -rel.top, maxY - rel.bottom),
+    );
+  }
 
+  bool wouldOverlap(
+    SeatTable table,
+    Offset newPosition, [
+    String? direction,
+    int? rotation,
+  ]) {
+    final mine = TableGeometry.corners(
+      table,
+      position: newPosition,
+      direction: direction,
+      rotation: rotation,
+    );
     for (final other in tables) {
       if (other.id == table.id) continue;
-      final otherWidth = AppConfig.tableWidth(other.seatCount, other.direction);
-      final otherHeight = AppConfig.tableHeight(
-        other.seatCount,
-        other.direction,
-      );
-      final overlaps =
-          !(newPosition.dx + newWidth + AppConfig.tableBuffer <
-                  other.position.dx ||
-              newPosition.dx >
-                  other.position.dx + otherWidth + AppConfig.tableBuffer ||
-              newPosition.dy + newHeight + AppConfig.tableBuffer <
-                  other.position.dy ||
-              newPosition.dy >
-                  other.position.dy + otherHeight + AppConfig.tableBuffer);
-      if (overlaps) return true;
+      // Inflating the other desk by the buffer keeps the minimum gap.
+      final theirs = TableGeometry.corners(other, grow: AppConfig.tableBuffer);
+      if (TableGeometry.polygonsOverlap(mine, theirs)) return true;
     }
     return false;
   }
@@ -232,10 +250,10 @@ class SeatingController extends ChangeNotifier {
         canvasSize.width - AppConfig.trashCanSize - AppConfig.trashCanMargin;
     final trashY =
         canvasSize.height - AppConfig.trashCanSize - AppConfig.trashCanMargin;
-    final tableWidth = AppConfig.tableWidth(table.seatCount, table.direction);
-    final tableHeight = AppConfig.tableHeight(table.seatCount, table.direction);
-    final centerX = position.dx + tableWidth / 2;
-    final centerY = position.dy + tableHeight / 2;
+    // The center does not move when a desk is rotated.
+    final center = TableGeometry.center(table, position: position);
+    final centerX = center.dx;
+    final centerY = center.dy;
     return centerX >= trashX &&
         centerX <= trashX + AppConfig.trashCanSize &&
         centerY >= trashY &&
@@ -253,6 +271,68 @@ class SeatingController extends ChangeNotifier {
   void moveTable(SeatTable table, Offset newPosition) {
     table.position = newPosition;
     notifyListeners();
+  }
+
+  // Rotate mode -----------------------------------------------------------
+
+  void toggleRotateMode() {
+    rotateModeActive = !rotateModeActive;
+    rotatingTableId = null;
+    draggedTableId = null;
+    if (rotateModeActive && swapModeActive) {
+      swapModeActive = false;
+      _swapTableId1 = null;
+      _swapSeatIndex1 = null;
+    }
+    notifyListeners();
+    if (rotateModeActive) _notify('rotate_mode_started');
+  }
+
+  void setRotatingTable(String? tableId) {
+    rotatingTableId = tableId;
+    notifyListeners();
+  }
+
+  /// Turns [table] towards [targetDegrees] (any integer, wrapped to
+  /// 0-359) in 1-degree steps along the shortest way. Stops right before
+  /// the desk would hit another desk. Desks near the canvas edge are
+  /// nudged inwards so they never stick out. Returns the resulting angle.
+  int rotateTableTo(SeatTable table, int targetDegrees) {
+    final target = ((targetDegrees % 360) + 360) % 360;
+    var current = table.rotation;
+    if (current == target) return current;
+
+    final diff = ((target - current + 540) % 360) - 180; // -180..179
+    final step = diff >= 0 ? 1 : -1;
+    var position = table.position;
+    for (var left = diff.abs(); left > 0; left--) {
+      final next = (current + step + 360) % 360;
+      final nextPosition = clampPosition(table, position, rotation: next);
+      if (wouldOverlap(table, nextPosition, null, next)) break;
+      current = next;
+      position = nextPosition;
+    }
+    if (current != table.rotation) {
+      table.rotation = current;
+      table.position = position;
+      notifyListeners();
+    }
+    return current;
+  }
+
+  /// Called when a rotation gesture ends: tidies the position onto the
+  /// grid when that is possible without collisions, then saves.
+  Future<void> finishRotation() async {
+    final id = rotatingTableId;
+    rotatingTableId = null;
+    final matches = tables.where((t) => t.id == id);
+    if (matches.isNotEmpty) {
+      final table = matches.first;
+      final snapped = clampPosition(table, snapToGrid(table.position));
+      if (!wouldOverlap(table, snapped)) table.position = snapped;
+    }
+    notifyListeners();
+    await _persistTables();
   }
 
   // Row detection -------------------------------------------------------
@@ -288,14 +368,22 @@ class SeatingController extends ChangeNotifier {
   }
 
   bool _areTablesNeighbors(SeatTable t1, SeatTable t2) {
-    final t1w = AppConfig.tableWidth(t1.seatCount, t1.direction);
-    final t1h = AppConfig.tableHeight(t1.seatCount, t1.direction);
-    final t2w = AppConfig.tableWidth(t2.seatCount, t2.direction);
-    final t2h = AppConfig.tableHeight(t2.seatCount, t2.direction);
-    final t1L = t1.position.dx, t1R = t1L + t1w;
-    final t1T = t1.position.dy, t1B = t1T + t1h;
-    final t2L = t2.position.dx, t2R = t2L + t2w;
-    final t2T = t2.position.dy, t2B = t2T + t2h;
+    // Freely rotated desks: use the real distance between the two desks.
+    // (Quarter turns keep the exact legacy logic below, so rows that
+    // existing users saved keep their ids.)
+    if (t1.rotation % 90 != 0 || t2.rotation % 90 != 0) {
+      final pts = TableGeometry.closestPoints(
+        TableGeometry.corners(t1),
+        TableGeometry.corners(t2),
+      );
+      return pts == null ||
+          (pts.$1 - pts.$2).distance < AppConfig.neighborThreshold;
+    }
+    // Bounding boxes of the (quarter-turned) desks.
+    final b1 = TableGeometry.bounds(t1);
+    final b2 = TableGeometry.bounds(t2);
+    final t1L = b1.left, t1R = b1.right, t1T = b1.top, t1B = b1.bottom;
+    final t2L = b2.left, t2R = b2.right, t2T = b2.top, t2B = b2.bottom;
 
     final verticalOverlap = !(t1B < t2T || t1T > t2B);
     if (verticalOverlap) {
@@ -321,6 +409,10 @@ class SeatingController extends ChangeNotifier {
 
   void toggleSwapMode() {
     swapModeActive = !swapModeActive;
+    if (swapModeActive) {
+      rotateModeActive = false;
+      rotatingTableId = null;
+    }
     _swapTableId1 = null;
     _swapSeatIndex1 = null;
     notifyListeners();
@@ -509,7 +601,17 @@ class SeatingController extends ChangeNotifier {
           if (table.students[i] == chosenSec) secTableId = table.id;
         }
       }
-      if (secTableId != null && mainTableId != secTableId) return false;
+      if (secTableId != null && mainTableId != secTableId) {
+        // A single-seat desk cannot be shared (group desks made of single
+        // seats): neighbouring desks count there. On desks with two seats
+        // the pair still has to share the desk, as before.
+        final mainTable = tables.firstWhere((t) => t.id == mainTableId);
+        final secTable = tables.firstWhere((t) => t.id == secTableId);
+        if (mainTable.seatCount != 1 ||
+            !_areTablesTabooRelevant(mainTable, secTable)) {
+          return false;
+        }
+      }
     }
 
     // Taboo check: across neighbouring desks and within a shared 2-seat desk.
@@ -541,60 +643,28 @@ class SeatingController extends ChangeNotifier {
   bool isTabooPair(String student1, String student2) =>
       tabooPairs.any((t) => t.involves(student1, student2));
 
-  /// Two desks are "taboo relevant" if they are directly adjacent with no
-  /// third desk physically between them.
+  /// Two desks are "close" (taboo relevant) when the real distance between
+  /// them is below the neighbour threshold - side by side, in front of /
+  /// behind each other, or diagonally (e.g. in a group of desks pushed
+  /// together) - and no third desk sits in the way. Works for rotated desks.
   bool _areTablesTabooRelevant(SeatTable t1, SeatTable t2) {
-    final t1w = AppConfig.tableWidth(t1.seatCount, t1.direction);
-    final t1h = AppConfig.tableHeight(t1.seatCount, t1.direction);
-    final t2w = AppConfig.tableWidth(t2.seatCount, t2.direction);
-    final t2h = AppConfig.tableHeight(t2.seatCount, t2.direction);
-    final t1L = t1.position.dx, t1R = t1L + t1w;
-    final t1T = t1.position.dy, t1B = t1T + t1h;
-    final t2L = t2.position.dx, t2R = t2L + t2w;
-    final t2T = t2.position.dy, t2B = t2T + t2h;
-
-    final verticalOverlap = !(t1B < t2T || t1T > t2B);
-    if (verticalOverlap) {
-      final hDist = t1R < t2L ? t2L - t1R : t1L - t2R;
-      if (hDist >= 0 && hDist < AppConfig.neighborThreshold) {
-        for (final other in tables) {
-          if (other.id == t1.id || other.id == t2.id) continue;
-          final ow = AppConfig.tableWidth(other.seatCount, other.direction);
-          final oh = AppConfig.tableHeight(other.seatCount, other.direction);
-          final oL = other.position.dx, oR = oL + ow;
-          final oT = other.position.dy, oB = oT + oh;
-          final overlapsT1 = !(oB < t1T || oT > t1B);
-          final overlapsT2 = !(oB < t2T || oT > t2B);
-          if (overlapsT1 && overlapsT2) {
-            final minX = min(t1L, t2L), maxX = max(t1R, t2R);
-            if (oR > minX && oL < maxX) return false;
-          }
-        }
-        return true;
+    final pts = TableGeometry.closestPoints(
+      TableGeometry.corners(t1),
+      TableGeometry.corners(t2),
+    );
+    if (pts == null) return true; // touching / overlapping
+    if ((pts.$1 - pts.$2).distance >= AppConfig.neighborThreshold) {
+      return false;
+    }
+    for (final other in tables) {
+      if (other.id == t1.id || other.id == t2.id) continue;
+      // Slightly shrunk, so a desk only blocks when it is really between.
+      final blocker = TableGeometry.corners(other, grow: -1.5);
+      if (TableGeometry.segmentHitsPolygon(pts.$1, pts.$2, blocker)) {
+        return false;
       }
     }
-
-    final horizontalOverlap = !(t1R < t2L || t1L > t2R);
-    if (horizontalOverlap) {
-      final vDist = t1B < t2T ? t2T - t1B : t1T - t2B;
-      if (vDist >= 0 && vDist < AppConfig.neighborThreshold) {
-        for (final other in tables) {
-          if (other.id == t1.id || other.id == t2.id) continue;
-          final ow = AppConfig.tableWidth(other.seatCount, other.direction);
-          final oh = AppConfig.tableHeight(other.seatCount, other.direction);
-          final oL = other.position.dx, oR = oL + ow;
-          final oT = other.position.dy, oB = oT + oh;
-          final overlapsT1 = !(oR < t1L || oL > t1R);
-          final overlapsT2 = !(oR < t2L || oL > t2R);
-          if (overlapsT1 && overlapsT2) {
-            final minY = min(t1T, t2T), maxY = max(t1B, t2B);
-            if (oB > minY && oT < maxY) return false;
-          }
-        }
-        return true;
-      }
-    }
-    return false;
+    return true;
   }
 
   // Editor round-trips -----------------------------------------------------

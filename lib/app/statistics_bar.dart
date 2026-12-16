@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/app_config.dart';
 import '../l10n/app_strings.dart';
 
 class StatisticsBar extends StatelessWidget {
@@ -13,6 +14,7 @@ class StatisticsBar extends StatelessWidget {
     required this.favoriteCount,
     required this.fixedSeatCount,
     required this.swapModeActive,
+    required this.rotateModeActive,
     required this.swapModeWaitingForSecondPick,
   });
 
@@ -24,6 +26,7 @@ class StatisticsBar extends StatelessWidget {
   final int favoriteCount;
   final int fixedSeatCount;
   final bool swapModeActive;
+  final bool rotateModeActive;
   final bool swapModeWaitingForSecondPick;
 
   @override
@@ -65,6 +68,22 @@ class StatisticsBar extends StatelessWidget {
               ),
               child: Text(
                 strings.fixedSeatsBadge(fixedSeatCount),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          if (rotateModeActive)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppConfig.rotateColor,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                strings.rotateModeActiveBadge,
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,

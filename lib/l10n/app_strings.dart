@@ -30,6 +30,8 @@ class AppStrings {
   String get startRandomizer => _t('Randomizer', 'Randomizer');
   String get startSwapMode => _t('Tausch-Modus', 'Swap mode');
   String get endSwapMode => _t('Tausch beenden', 'End swap');
+  String get startRotateMode => _t('Dreh-Modus', 'Rotate mode');
+  String get endRotateMode => _t('Drehen beenden', 'End rotating');
   String get deleteAllTables => _t('Alle löschen', 'Delete all');
   String get printPlan => _t('Drucken', 'Print');
   String get helpTooltip => _t('Handbuch', 'Manual');
@@ -45,6 +47,10 @@ class AppStrings {
       _t('📌 $n feste Plätze', '📌 $n fixed seats');
   String get swapModeActiveBadge =>
       _t('🔄 Tausch-Modus aktiv', '🔄 Swap mode active');
+  String get rotateModeActiveBadge => _t(
+    '↻ Dreh-Modus aktiv – Tisch ziehen zum Drehen',
+    '↻ Rotate mode active – drag a desk to turn it',
+  );
   String get swapModePickSecondBadge =>
       _t('🔄 Zweiten Platz wählen...', '🔄 Choose the second seat...');
 
@@ -88,6 +94,10 @@ class AppStrings {
   String get noValidSeatingMsg => _t(
     'Keine gültige Sitzordnung gefunden! Prüfe die Tabu-Liste.',
     'No valid seating plan found! Check the taboo list.',
+  );
+  String get rotateModeStartedMsg => _t(
+    'Dreh-Modus: Ziehe einen Tisch, um ihn zu drehen. Doppelklick setzt auf 0° zurück.',
+    'Rotate mode: drag a desk to turn it. Double-click resets it to 0°.',
   );
   String get swapModeStartedMsg => _t(
     'Tausch-Modus aktiv: Ersten Schüler auswählen',

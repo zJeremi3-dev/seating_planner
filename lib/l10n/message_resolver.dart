@@ -8,6 +8,7 @@ import 'app_strings.dart';
 String resolveControllerMessage(String code, AppStrings strings) {
   if (code == 'no_free_spot') return strings.msgNoFreeSpot;
   if (code == 'all_tables_deleted') return strings.allTablesDeletedMsg;
+  if (code == 'rotate_mode_started') return strings.rotateModeStartedMsg;
   if (code == 'swap_mode_started') return strings.swapModeStartedMsg;
   if (code == 'swap_first_picked_empty') {
     return strings.swapModeFirstPickedMsg(strings.emptySeatLabel);

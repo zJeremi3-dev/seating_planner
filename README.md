@@ -9,8 +9,9 @@ Originally built as a practical tool for a teacher; rebuilt from a single 3000-l
 ## Features
 
 - Drag & drop desk layout on a DIN A4-shaped canvas (1-seat and 2-seat desks, horizontal or vertical)
+- **Rotate mode**: turn any desk in whole degrees by dragging it around its center, with a live angle readout (arc + degree badge). Double-click resets a desk to 0°. Desks stop before colliding with other desks, are kept inside the canvas, and names stay upright
 - Student list with per-student **fixed seats** (pin a student to specific seats and/or whole rows)
-- **Taboo pairs** (must not sit next to each other) and **favorite pairs** (should share a desk)
+- **Taboo pairs** (must not sit next to each other - also diagonally within groups of desks pushed together, and for rotated desks) and **favorite pairs** (should share a desk; on groups of single-seat desks a directly neighboring desk counts)
 - One-click **randomizer** that satisfies fixed seats, favorites and taboo rules (backtracking with a bounded number of attempts)
 - **Swap mode** to manually exchange two students after generating a plan
 - Multiple classes, each with its own desks/students/rules, reorderable and renameable
@@ -30,7 +31,7 @@ Originally built as a practical tool for a teacher; rebuilt from a single 3000-l
 
 ```
 lib/
-  models/      Pure data classes (SeatTable, FixedSeat, TabooPair, FavoritePair, SchoolClass)
+  models/      Pure data classes (SeatTable, FixedSeat, TabooPair, FavoritePair, SchoolClass) + TableGeometry (rotated-desk geometry: corners, bounds, overlap, distances)
   data/        Static config (AppConfig) + persistence (DataManager) + PDF export
   l10n/        AppStrings (DE/EN), help/manual content, controller-message translation
   state/       SeatingController, ClassesController, SettingsController (all UI-independent) + Riverpod providers
@@ -43,6 +44,10 @@ lib/
 The guiding principle: each layer has exactly one reason to change. `SeatingController` (desks/students/rules/randomizer) and `ClassesController`/`SettingsController` know nothing about `BuildContext` or any Flutter widget — user feedback is reported as plain string codes via a callback and turned into localized `SnackBar` text by the UI layer (`l10n/message_resolver.dart`). This is what makes the logic directly unit-testable without spinning up any UI. Riverpod's `ChangeNotifierProvider` exposes the controllers to the widget tree without manual prop-drilling.
 
 Installer built with `Inno Setup`
+
+### Saved data and compatibility
+
+Each desk stores its rotation as an extra `rotation` field. Plans saved by earlier versions have no such field and load as 0°, so existing plans look and behave exactly as before. Older app versions simply ignore the extra field.
 
 ## Download
 

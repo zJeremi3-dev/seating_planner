@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/app_config.dart';
 import '../l10n/app_strings.dart';
 import 'help_dialog.dart';
 
@@ -8,6 +9,7 @@ class SeatingButtonBar extends StatelessWidget {
     super.key,
     required this.strings,
     required this.swapModeActive,
+    required this.rotateModeActive,
     required this.onAddTable2Horizontal,
     required this.onAddTable1,
     required this.onAddTable2Vertical,
@@ -15,11 +17,13 @@ class SeatingButtonBar extends StatelessWidget {
     required this.onOpenPairs,
     required this.onRunRandomizer,
     required this.onToggleSwapMode,
+    required this.onToggleRotateMode,
     required this.onDeleteAllTables,
   });
 
   final AppStrings strings;
   final bool swapModeActive;
+  final bool rotateModeActive;
   final VoidCallback onAddTable2Horizontal;
   final VoidCallback onAddTable1;
   final VoidCallback onAddTable2Vertical;
@@ -27,6 +31,7 @@ class SeatingButtonBar extends StatelessWidget {
   final VoidCallback onOpenPairs;
   final VoidCallback onRunRandomizer;
   final VoidCallback onToggleSwapMode;
+  final VoidCallback onToggleRotateMode;
   final VoidCallback onDeleteAllTables;
 
   @override
@@ -87,6 +92,21 @@ class SeatingButtonBar extends StatelessWidget {
             ),
             style: ElevatedButton.styleFrom(
               backgroundColor: swapModeActive ? Colors.orange : Colors.purple,
+              foregroundColor: Colors.white,
+            ),
+          ),
+          ElevatedButton.icon(
+            onPressed: onToggleRotateMode,
+            icon: Icon(rotateModeActive ? Icons.close : Icons.rotate_right),
+            label: Text(
+              rotateModeActive
+                  ? strings.endRotateMode
+                  : strings.startRotateMode,
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: rotateModeActive
+                  ? Colors.orange
+                  : AppConfig.rotateColor,
               foregroundColor: Colors.white,
             ),
           ),

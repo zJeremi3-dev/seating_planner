@@ -275,6 +275,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 SeatingButtonBar(
                   strings: strings,
                   swapModeActive: seating.swapModeActive,
+                  rotateModeActive: seating.rotateModeActive,
                   onAddTable2Horizontal: () =>
                       seating.addTable(2, 'horizontal'),
                   onAddTable1: () => seating.addTable(1, 'horizontal'),
@@ -283,6 +284,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   onOpenPairs: _openPairEditor,
                   onRunRandomizer: seating.runRandomizer,
                   onToggleSwapMode: seating.toggleSwapMode,
+                  onToggleRotateMode: seating.toggleRotateMode,
                   onDeleteAllTables: seating.deleteAllTables,
                 ),
                 const Divider(),
@@ -297,6 +299,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       .where((f) => f.hasFixedSeat)
                       .length,
                   swapModeActive: seating.swapModeActive,
+                  rotateModeActive: seating.rotateModeActive,
                   swapModeWaitingForSecondPick:
                       seating.firstSwapPickTableId != null,
                 ),

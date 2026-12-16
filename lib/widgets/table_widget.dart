@@ -1,3 +1,5 @@
+import 'dart:math' show pi;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_config.dart';
@@ -11,6 +13,8 @@ class TableWidget extends StatelessWidget {
     required this.table,
     this.isDragging = false,
     this.swapModeActive = false,
+    this.rotateModeActive = false,
+    this.isRotating = false,
     this.firstSwapPickTableId,
     this.firstSwapPickSeatIndex,
     this.onSeatTap,
@@ -20,6 +24,11 @@ class TableWidget extends StatelessWidget {
   final SeatTable table;
   final bool isDragging;
   final bool swapModeActive;
+
+  /// Rotate mode highlights the desk so it is clear it can be turned;
+  /// [isRotating] is the desk currently being turned.
+  final bool rotateModeActive;
+  final bool isRotating;
   final String? firstSwapPickTableId;
   final int? firstSwapPickSeatIndex;
   final void Function(int seatIndex)? onSeatTap;
@@ -40,18 +49,25 @@ class TableWidget extends StatelessWidget {
     if (swapModeActive && firstSwapPickTableId == table.id) {
       borderColor = Colors.orange;
     }
+    if (rotateModeActive) borderColor = AppConfig.rotateColor;
+    final borderWidth =
+        (swapModeActive && firstSwapPickTableId == table.id) || isRotating
+        ? 3.0
+        : 2.0;
 
-    return Container(
+    final box = Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
         color: tableColor,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(
-          color: borderColor,
-          width: swapModeActive && firstSwapPickTableId == table.id ? 3 : 2,
-        ),
+        border: Border.all(color: borderColor, width: borderWidth),
         boxShadow: [
+          if (isRotating)
+            BoxShadow(
+              color: AppConfig.rotateColor.withValues(alpha: 0.5),
+              blurRadius: 8,
+            ),
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 3,
@@ -77,6 +93,31 @@ class TableWidget extends StatelessWidget {
                   ))
           : _buildSeat(0),
     );
+
+    if (!rotateModeActive) return box;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        box,
+        // Small badge in the corner: "this desk can be turned".
+        Positioned(
+          top: -6,
+          left: -6,
+          child: Container(
+            padding: const EdgeInsets.all(2),
+            decoration: const BoxDecoration(
+              color: AppConfig.rotateColor,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.rotate_right,
+              size: 10,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildSeat(int seatIndex) {
@@ -98,16 +139,21 @@ class TableWidget extends StatelessWidget {
       child: Stack(
         children: [
           Center(
-            child: Text(
-              student ?? '---',
-              style: TextStyle(
-                color: student != null ? Colors.white : Colors.grey[600],
-                fontWeight: FontWeight.bold,
-                fontSize: 10,
+            child: Transform.rotate(
+              // Keep names readable: flip the text when the desk is turned
+              // more than a quarter in either direction.
+              angle: table.rotation > 90 && table.rotation < 270 ? pi : 0,
+              child: Text(
+                student ?? '---',
+                style: TextStyle(
+                  color: student != null ? Colors.white : Colors.grey[600],
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
           if (isFixed)

@@ -1,3 +1,5 @@
+import 'dart:math' show pi;
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -45,57 +47,73 @@ Future<void> exportSeatingPlanPdf({
               return pw.Positioned(
                 left: table.position.dx * scale,
                 top: table.position.dy * scale,
-                child: pw.Container(
-                  width: width * scale,
-                  height: height * scale,
-                  decoration: pw.BoxDecoration(
-                    color: PdfColors.brown300,
-                    border: pw.Border.all(color: PdfColors.brown700, width: 2),
-                    borderRadius: pw.BorderRadius.circular(6),
+                // PDF's y axis points up, so a clockwise turn on paper is
+                // a negative angle here.
+                child: pw.Transform.rotate(
+                  angle: -table.rotation * pi / 180,
+                  child: pw.Container(
+                    width: width * scale,
+                    height: height * scale,
+                    decoration: pw.BoxDecoration(
+                      color: PdfColors.brown300,
+                      border: pw.Border.all(
+                        color: PdfColors.brown700,
+                        width: 2,
+                      ),
+                      borderRadius: pw.BorderRadius.circular(6),
+                    ),
+                    child: table.seatCount == 2
+                        ? (table.direction == 'vertical'
+                              ? pw.Column(
+                                  children: [
+                                    pw.Expanded(
+                                      child: _buildPdfSeat(
+                                        table.students[0],
+                                        scale,
+                                        table.rotation,
+                                      ),
+                                    ),
+                                    pw.Container(
+                                      height: 2,
+                                      color: PdfColors.brown700,
+                                    ),
+                                    pw.Expanded(
+                                      child: _buildPdfSeat(
+                                        table.students[1],
+                                        scale,
+                                        table.rotation,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : pw.Row(
+                                  children: [
+                                    pw.Expanded(
+                                      child: _buildPdfSeat(
+                                        table.students[0],
+                                        scale,
+                                        table.rotation,
+                                      ),
+                                    ),
+                                    pw.Container(
+                                      width: 2,
+                                      color: PdfColors.brown700,
+                                    ),
+                                    pw.Expanded(
+                                      child: _buildPdfSeat(
+                                        table.students[1],
+                                        scale,
+                                        table.rotation,
+                                      ),
+                                    ),
+                                  ],
+                                ))
+                        : _buildPdfSeat(
+                            table.students[0],
+                            scale,
+                            table.rotation,
+                          ),
                   ),
-                  child: table.seatCount == 2
-                      ? (table.direction == 'vertical'
-                            ? pw.Column(
-                                children: [
-                                  pw.Expanded(
-                                    child: _buildPdfSeat(
-                                      table.students[0],
-                                      scale,
-                                    ),
-                                  ),
-                                  pw.Container(
-                                    height: 2,
-                                    color: PdfColors.brown700,
-                                  ),
-                                  pw.Expanded(
-                                    child: _buildPdfSeat(
-                                      table.students[1],
-                                      scale,
-                                    ),
-                                  ),
-                                ],
-                              )
-                            : pw.Row(
-                                children: [
-                                  pw.Expanded(
-                                    child: _buildPdfSeat(
-                                      table.students[0],
-                                      scale,
-                                    ),
-                                  ),
-                                  pw.Container(
-                                    width: 2,
-                                    color: PdfColors.brown700,
-                                  ),
-                                  pw.Expanded(
-                                    child: _buildPdfSeat(
-                                      table.students[1],
-                                      scale,
-                                    ),
-                                  ),
-                                ],
-                              ))
-                      : _buildPdfSeat(table.students[0], scale),
                 ),
               );
             }),
@@ -135,19 +153,22 @@ Future<void> exportSeatingPlanPdf({
   }
 }
 
-pw.Widget _buildPdfSeat(String? student, double scale) {
+pw.Widget _buildPdfSeat(String? student, double scale, int rotation) {
+  // Flip the text on desks that are turned upside down, like on screen.
+  final upsideDown = rotation > 90 && rotation < 270;
+  final text = pw.Text(
+    student ?? '---',
+    style: pw.TextStyle(
+      color: student != null ? PdfColors.white : PdfColors.grey600,
+      fontWeight: pw.FontWeight.bold,
+      fontSize: 12 * scale,
+    ),
+    textAlign: pw.TextAlign.center,
+  );
   return pw.Container(
     padding: pw.EdgeInsets.all(3 * scale),
     child: pw.Center(
-      child: pw.Text(
-        student ?? '---',
-        style: pw.TextStyle(
-          color: student != null ? PdfColors.white : PdfColors.grey600,
-          fontWeight: pw.FontWeight.bold,
-          fontSize: 12 * scale,
-        ),
-        textAlign: pw.TextAlign.center,
-      ),
+      child: upsideDown ? pw.Transform.rotate(angle: pi, child: text) : text,
     ),
   );
 }

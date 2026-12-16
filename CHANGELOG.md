@@ -10,8 +10,15 @@ the installer today get the most recent *tagged* version below.
 ## [Unreleased]
 
 ### Added
-- (nothing yet)
+- Rotation Mode
+
+### Changed
+- Updated flutter version
 
 ## [1.0.0] - 2026-09-27
 
 Initial public release.
+
+
+[Unreleased]: https://github.com/zJeremi3-dev/seating_planner/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/zJeremi3-dev/seating_planner/releases/tag/v1.0.0

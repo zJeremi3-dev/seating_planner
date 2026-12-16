@@ -6,6 +6,7 @@ import '../data/app_config.dart';
 import '../l10n/app_strings.dart';
 import '../models/fixed_seat.dart';
 import '../models/seat_table.dart';
+import '../models/table_geometry.dart';
 
 class SeatSelectionResult {
   const SeatSelectionResult(this.allowedSeats, this.allowedRowIds);
@@ -67,9 +68,9 @@ class _SeatSelectionDialogState extends State<SeatSelectionDialog> {
       double maxY = double.negativeInfinity;
       for (final tableId in row) {
         final table = widget.tables.firstWhere((t) => t.id == tableId);
-        final height = AppConfig.tableHeight(table.seatCount, table.direction);
-        final top = table.position.dy * scale;
-        final bottom = top + height * scale;
+        final tb = TableGeometry.bounds(table);
+        final top = tb.top * scale;
+        final bottom = tb.bottom * scale;
         if (top < minY) minY = top;
         if (bottom > maxY) maxY = bottom;
       }
@@ -280,12 +281,9 @@ class _SeatSelectionDialogState extends State<SeatSelectionDialog> {
                                   final table = widget.tables.firstWhere(
                                     (t) => t.id == tableId,
                                   );
-                                  final width = AppConfig.tableWidth(
-                                    table.seatCount,
-                                    table.direction,
-                                  );
-                                  final left = table.position.dx * scale;
-                                  final right = left + width * scale;
+                                  final tb = TableGeometry.bounds(table);
+                                  final left = tb.left * scale;
+                                  final right = tb.right * scale;
                                   if (left < minX) minX = left;
                                   if (right > maxX) maxX = right;
                                 }
@@ -322,11 +320,16 @@ class _SeatSelectionDialogState extends State<SeatSelectionDialog> {
                                 return Positioned(
                                   left: table.position.dx * scale,
                                   top: table.position.dy * scale,
-                                  child: _buildInteractiveTable(
-                                    table,
-                                    width * scale,
-                                    height * scale,
-                                    scale,
+                                  child: Transform.rotate(
+                                    angle: TableGeometry.radians(
+                                      table.rotation,
+                                    ),
+                                    child: _buildInteractiveTable(
+                                      table,
+                                      width * scale,
+                                      height * scale,
+                                      scale,
+                                    ),
                                   ),
                                 );
                               }),

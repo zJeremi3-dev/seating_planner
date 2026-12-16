@@ -34,6 +34,7 @@ class AppConfig {
   static const Color tableColor = Color(0xFFA1887F); // Colors.brown[300]
   static const Color tableBorderColor = Color(0xFF5D4037); // Colors.brown[700]
   static const Color trashCanColor = Colors.red;
+  static const Color rotateColor = Color(0xFF00897B); // Colors.teal[600]
 
   // DIN A4 landscape aspect ratio (sqrt(2)).
   static const double dinA4Ratio = 1.414;

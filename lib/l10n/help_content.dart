@@ -94,7 +94,7 @@ final List<HelpSection> _germanSections = [
     entries: const [
       HelpEntry(
         'Favoriten-Paar hinzufügen',
-        'Voraussetzung: Mindestens 2 Namen in der Liste\n\n1. Klicke auf "Paare"\n2. Lege den Regler rechts oben von "Tabu" auf "Favorit" um\n3. Wähle zwei Schüler aus den Dropdown-Menüs\n4. Klicke "Favoriten-Paar hinzufügen"\n5. Speichere mit dem Speicherkarten-Symbol',
+        'Voraussetzung: Mindestens 2 Namen in der Liste\n\n1. Klicke auf "Paare"\n2. Lege den Regler rechts oben von "Tabu" auf "Favorit" um\n3. Wähle zwei Schüler aus den Dropdown-Menüs\n4. Klicke "Favoriten-Paar hinzufügen"\n5. Speichere mit dem Speicherkarten-Symbol\n\nBei Gruppentischen aus Einzeltischen zählt ein direkter Nachbartisch als "zusammen".',
       ),
       HelpEntry(
         'Favoriten-Paar entfernen',
@@ -123,6 +123,16 @@ final List<HelpSection> _germanSections = [
       HelpEntry(
         'Verwendung',
         'Klicke auf den violetten "Tausch-Modus"-Button. Klicke nun 2 Schüler an, die getauscht werden sollen.\nNach Abschluss des Tauschs klicke auf den nun orangenen "Tausch beenden"-Button.',
+      ),
+    ],
+  ),
+  HelpSection(
+    icon: Icons.rotate_right,
+    title: 'Dreh-Modus',
+    entries: const [
+      HelpEntry(
+        'Tische drehen',
+        'Klicke auf den grünen "Dreh-Modus"-Button. Ziehe nun einen Tisch mit der Maus im Kreis – er dreht sich in ganzen Grad, der aktuelle Winkel wird live angezeigt.\nDoppelklick auf einen Tisch setzt ihn auf 0° zurück. Tische drehen sich nicht in andere Tische hinein.\nZum Beenden klicke auf den orangenen "Drehen beenden"-Button.',
       ),
     ],
   ),
@@ -274,7 +284,7 @@ final List<HelpSection> _englishSections = [
     entries: const [
       HelpEntry(
         'Add a favorite pair',
-        'Requires at least 2 names in the list.\n\n1. Tap "Pairs"\n2. Flip the switch top right from "Taboo" to "Favorite"\n3. Choose two students from the dropdowns\n4. Tap "Add favorite pair"\n5. Save with the save icon',
+        'Requires at least 2 names in the list.\n\n1. Tap "Pairs"\n2. Flip the switch top right from "Taboo" to "Favorite"\n3. Choose two students from the dropdowns\n4. Tap "Add favorite pair"\n5. Save with the save icon\n\nFor group desks made of single seats, a directly neighboring desk counts as "together".',
       ),
       HelpEntry(
         'Remove a favorite pair',
@@ -303,6 +313,16 @@ final List<HelpSection> _englishSections = [
       HelpEntry(
         'How to use it',
         'Tap the purple "Swap mode" button, then tap the two students you want to swap.\nWhen you are done, tap the now-orange "End swap" button.',
+      ),
+    ],
+  ),
+  HelpSection(
+    icon: Icons.rotate_right,
+    title: 'Rotate mode',
+    entries: const [
+      HelpEntry(
+        'Turning desks',
+        'Tap the green Rotate mode" button, then drag a desk around in a circle. It turns in whole degrees and the current angle is shown live.\nDouble-click a desk to reset it to 0°. Desks cannot be turned into other desks.\nTap the now-orange "End rotating" button when you are done.',
       ),
     ],
   ),
